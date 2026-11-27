@@ -11,7 +11,11 @@ const app = express()
 app.use(express.json())
 app.use(cors())
 
-app.use("/videogames", videogameRoute)
+app.get("/", (req, res) => {
+    res.send("API de videojuegos funcionando correctamente")
+})
+
+app.use("/videogames", videogameRoute())
 
 const PORT = process.env.PORT || 3001
 
