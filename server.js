@@ -3,6 +3,7 @@ import dotenv from "dotenv"
 import cors from "cors"
 import {connectMongoDB} from "./src/config/connectMongoDB.js"
 import {videogameRoute} from "./src/routes/videogameRoute.js"
+import { userRoute } from "./src/routes/userRoute.js"
 
 dotenv.config()
 
@@ -16,6 +17,7 @@ app.get("/", (req, res) => {
 })
 
 app.use("/videogames", videogameRoute())
+app.use("/users", userRoute())
 
 const PORT = process.env.PORT || 3001
 
