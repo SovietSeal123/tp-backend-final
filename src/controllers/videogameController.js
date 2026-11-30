@@ -36,7 +36,21 @@ const updateVideogame = async (req, res) => {
 
         res.status(200).json(updatedVideogame)
     } catch (error) {
-        res.status(400).json({ message: error.message })
+        if (error.name === "CastError") {
+            return res.status(400).json({
+                message: "Invalid videogame ID"
+            })
+        }
+
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                message: error.message
+            })
+        }
+
+        res.status(500).json({
+            message: "Internal server error"
+        })
     }
 }
 
@@ -50,7 +64,15 @@ const deleteVideogame = async (req, res) => {
 
         res.status(200).json({ message: "Videogame deleted successfully" })
     } catch (error) {
-        res.status(400).json({ message: error.message })
+        if (error.name === "CastError") {
+            return res.status(400).json({
+                message: "Invalid videogame ID"
+            })
+        }
+
+        res.status(500).json({
+            message: "Internal server error"
+        })
     }
 }
 

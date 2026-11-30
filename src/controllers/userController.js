@@ -5,8 +5,23 @@ import jwt from "jsonwebtoken"
 const registerUser = async (req, res) => {
     try {
         const { username, email, password } = req.body
-        const existingUsername = await userModel.findOne({ username })
+        
+        if (!username || !email || !password) {
+            return res.status(400).json({
+                message: "All fields are required"
+            })
+        }
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({
+                message: "Invalid email format"
+            })
+        }
 
+        const existingUsername = await userModel.findOne({ username })
+        
         if (existingUsername) {
             return res.status(409).json({
                 message: "Username already exists"
@@ -18,6 +33,12 @@ const registerUser = async (req, res) => {
         if (existingEmail) {
             return res.status(409).json({
                 message: "Email already exists"
+            })
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({
+                message: "Password must be at least 6 characters long"
             })
         }
 
@@ -41,7 +62,21 @@ const registerUser = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({ message: error.message })
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "Username or email already exists"
+            })
+        }
+
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                message: error.message
+            })
+        }
+
+        res.status(500).json({
+            message: "Internal server error"
+        })
     }
 }
 
@@ -49,6 +84,20 @@ const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body
         const user = await userModel.findOne({ email })
+
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Email and password are required"
+            })
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({
+                message: "Invalid email format"
+            })
+        }
 
         if (!user) {
             return res.status(404).json({
@@ -76,7 +125,9 @@ const loginUser = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({ message: error.message })
+        res.status(500).json({
+            message: "Internal server error"
+        })
     }
 }
 
